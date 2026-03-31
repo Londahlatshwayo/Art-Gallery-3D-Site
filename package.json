@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "three": "^0.183.2",
+    "tween": "^0.9.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.1"
+  }
+}
