@@ -27,4 +27,6 @@ header .main-nav{
     gap: 50px;
     font-weight: 400;
     letter-spacing: 1px;
+    text-decoration: none;
+    color: white;
 }
