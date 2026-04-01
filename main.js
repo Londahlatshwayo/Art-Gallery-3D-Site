@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { color, texture } from 'three/tsl';
 import { Reflector } from 'three/examples/jsm/Addons.js';
+import { GLTFLoader } from 'three/examples/jsm/Addons.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/examples/jsm/Addons.js';
 import * as TWEEN from 'tween';
 
 
@@ -49,6 +52,20 @@ document.body.appendChild(renderer.domElement);
 //renderer.shadowMap.enabled = true;
 //renderer.shadowMap.type = THREE.PCFShadowMap;
 //////////////////////////////////////////////////////////RENDERING THE SCENE//////////////////////////////////////////////////////////
+
+
+
+/////////////////////////////////////////////CONTROLS/////////////////////////////////////////////
+const controls = new OrbitControls(camera, renderer.domElement)
+controls.enableDamping = true;
+controls.enablePan =false;
+controls.minPolarAngle = 1;
+controls.maxPolarAngle = 1.3;
+controls.minAzimuthAngle = -.35;
+controls.maxAzimuthAngle = .35;
+controls.enableZoom = true;
+controls.update();
+/////////////////////////////////////////////CONTROLS/////////////////////////////////////////////
 
 
 
@@ -127,19 +144,65 @@ for (let i = 0; i < count; i++)
     artwork.position.z = -4;
     emptyObject.add(artwork);
 
-    const leftArrow = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, 0.1), new THREE.MeshBasicMaterial({map: leftArrowTexture, transparent:true}));
+    const leftArrow = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, 0.01), new THREE.MeshBasicMaterial({map: leftArrowTexture, transparent:true}));
     leftArrow.name = 'left';
     leftArrow.userData = i;
     leftArrow.position.set(-1.85, 0, -4);
     emptyObject.add(leftArrow);
 
-    const rightArrow = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, 0.1), new THREE.MeshBasicMaterial({map: rightArrowTexture, transparent:true}));
+    const rightArrow = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, 0.01), new THREE.MeshBasicMaterial({map: rightArrowTexture, transparent:true}));
     rightArrow.name = 'right';
     rightArrow.userData = i;
     rightArrow.position.set(1.85, 0, -4);
     emptyObject.add(rightArrow);
 }
 //////////////////////////////////////////////////////////CREATING EMPTY OBJECTS TO PARENT THE ROTATING MESHES TO//////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////LOAD CHARACTER//////////////////////////////////////////////////////////
+const loader = new GLTFLoader();
+
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath( '/examples/jsm/libs/draco/' );
+loader.setDRACOLoader( dracoLoader );
+
+
+loader.load('assets/processGalleryCharacter.glb', (gltf) => {
+    const character = gltf.scene;
+    
+    //Material & texture
+    const loader = new THREE.TextureLoader();
+    const charactertexture = loader.load( 'assets/Ch06_1001_Diffuse.png' );
+    const charactershoetexture = loader.load( 'assets/Ch06_1001_Diffuse.png' );
+    charactertexture.colorSpace = THREE.SRGBColorSpace;
+    charactertexture.flipY =false;
+    charactertexture.colorSpace = THREE.SRGBColorSpace;
+
+    //Base material
+    const characterMaterial = new THREE.MeshPhysicalMaterial({map: charactertexture});
+    characterMaterial.roughness = .6;
+    characterMaterial.iridescence = .05;
+
+    const characterShoeMaterial = new THREE.MeshPhysicalMaterial({map: charactershoetexture});
+    characterShoeMaterial.roughness = .6;
+    characterShoeMaterial.iridescence = .05;
+
+
+    character.traverse((child) => {
+        if (child.isSkinnedMesh) {
+            console.log(child)
+            child.geometry.center();
+            child.material = characterMaterial;
+            child.castShadow = true;
+            child.receiveShadow = true;
+        }
+    });
+
+    character.rotation.y =(Math.PI)
+    character.position.set (0, -1.15, -2);
+    scene.add(character)});
+//////////////////////////////////////////////////////////LOAD CHARACTER//////////////////////////////////////////////////////////
 
 
 
@@ -203,3 +266,4 @@ window.addEventListener('click', (ev) =>{
     }
   }
 });
+
