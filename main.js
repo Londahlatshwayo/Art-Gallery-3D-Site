@@ -63,7 +63,7 @@ controls.minPolarAngle = 1;
 controls.maxPolarAngle = 1.3;
 controls.minAzimuthAngle = -.35;
 controls.maxAzimuthAngle = .35;
-controls.enableZoom = true;
+controls.enableZoom = false;
 controls.update();
 /////////////////////////////////////////////CONTROLS/////////////////////////////////////////////
 
